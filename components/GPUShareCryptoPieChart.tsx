@@ -17,41 +17,32 @@ interface GPUShareCryptoPieChartProps {
   height: number;
   progress: number;
 }
-const GPUShareCryptoPieChart: React.FC<GPUShareCryptoPieChartProps> = ({
-  height,
-  progress,
-}) => {
-  const parentRef = useRef<HTMLDivElement>(null);
+const GPUShareCryptoPieChart: React.FC<GPUShareCryptoPieChartProps> = ({ height, progress }) => {
+  const [parentElement, setParentElement] = useState<HTMLDivElement | null>(null);
   const chartRef = useRef<SVGGElement>(null);
-  const popperRef = useRef<HTMLDivElement>(null);
+  const [popperElement, setPopperElement] = useState<HTMLDivElement | null>(null);
 
-  const [popperReferenceElement, setPopperReferenceElement] =
-    useState<Element | null>(null);
+  const [popperReferenceElement, setPopperReferenceElement] = useState<Element | null>(null);
   const { styles: popperStyles, attributes: popperAttributes } = usePopper(
     popperReferenceElement,
-    popperRef.current,
+    popperElement,
     {
       placement: "auto",
       modifiers: [{ name: "offset", options: { offset: [0, 8] } }],
     },
   );
 
-  const width = useWidth(parentRef);
+  const width = useWidth(parentElement);
 
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [gpuData, setGpuData] = useState<Record<string, GPUShareDatum[]>>({});
 
   const dataDates = useMemo(() => Object.keys(gpuData), [gpuData]);
-  const startDateIndex = useMemo(
-    () => dataDates.indexOf("2020-01-01"),
-    [dataDates],
-  );
+  const startDateIndex = useMemo(() => dataDates.indexOf("2020-01-01"), [dataDates]);
   const date =
-    dataDates[
-      Math.floor(progress * (dataDates.length - startDateIndex)) +
-        startDateIndex
-    ] ?? dataDates[dataDates.length - 1];
+    dataDates[Math.floor(progress * (dataDates.length - startDateIndex)) + startDateIndex] ??
+    dataDates[dataDates.length - 1];
 
   const ethPrice = ethData[date] ?? 0;
   const ethPriceStringObj = ("$" + ethPrice.toFixed(2))
@@ -92,20 +83,12 @@ const GPUShareCryptoPieChart: React.FC<GPUShareCryptoPieChartProps> = ({
   const outerRadius = radiusScale(ethPrice) - 1;
 
   const arc = useMemo(
-    () =>
-      d3
-        .arc<d3.PieArcDatum<GPUShareDatum>>()
-        .innerRadius(0)
-        .outerRadius(outerRadius),
+    () => d3.arc<d3.PieArcDatum<GPUShareDatum>>().innerRadius(0).outerRadius(outerRadius),
     [outerRadius],
   );
   const labelRadius = outerRadius + 8;
   const arcLabel = useMemo(
-    () =>
-      d3
-        .arc<d3.PieArcDatum<GPUShareDatum>>()
-        .innerRadius(labelRadius)
-        .outerRadius(labelRadius),
+    () => d3.arc<d3.PieArcDatum<GPUShareDatum>>().innerRadius(labelRadius).outerRadius(labelRadius),
     [labelRadius],
   );
 
@@ -131,12 +114,7 @@ const GPUShareCryptoPieChart: React.FC<GPUShareCryptoPieChartProps> = ({
       d3
         .scaleOrdinal<string>()
         .domain(["AMD", "NVIDIA", "Intel", "Other"])
-        .range([
-          Colors.amdColor,
-          Colors.nvidiaColor,
-          Colors.intelColor,
-          "lightgrey",
-        ]),
+        .range([Colors.amdColor, Colors.nvidiaColor, Colors.intelColor, "lightgrey"]),
     [],
   );
 
@@ -153,10 +131,7 @@ const GPUShareCryptoPieChart: React.FC<GPUShareCryptoPieChartProps> = ({
       return;
     }
 
-    const t = d3
-      .transition()
-      .duration(animationDuration)
-      .ease(d3.easeCubicInOut);
+    const t = d3.transition().duration(animationDuration).ease(d3.easeCubicInOut);
 
     const pies = d3
       .select(chartRef.current)
@@ -240,15 +215,11 @@ const GPUShareCryptoPieChart: React.FC<GPUShareCryptoPieChartProps> = ({
   if (loading) {
     return (
       <div
-        ref={parentRef}
+        ref={setParentElement}
         className="w-full flex justify-center items-center bg-gray-200 dark:bg-gray-700"
         style={{ height }}
       >
-        <div>
-          {failed
-            ? "Couldn't load the data. Reload the page to try again."
-            : "Loading..."}
-        </div>
+        <div>{failed ? "Couldn't load the data. Reload the page to try again." : "Loading..."}</div>
       </div>
     );
   }
@@ -286,10 +257,7 @@ const GPUShareCryptoPieChart: React.FC<GPUShareCryptoPieChartProps> = ({
         <div className="flex items-center justify-between">
           <div>
             {dateTransitions((style, date) => (
-              <animated.div
-                className="absolute tabular-nums font-mono ml-1"
-                style={style}
-              >
+              <animated.div className="absolute tabular-nums font-mono ml-1" style={style}>
                 {dayjs(date).format("MMM YYYY")}
               </animated.div>
             ))}
@@ -297,22 +265,16 @@ const GPUShareCryptoPieChart: React.FC<GPUShareCryptoPieChartProps> = ({
           <div className="ml-auto relative">
             <div className="absolute right-10 w-36">ETH-USD:</div>
             {digitTransitions((style, digit) => (
-              <animated.span
-                className="absolute tabular-nums font-mono"
-                style={style}
-              >
+              <animated.span className="absolute tabular-nums font-mono" style={style}>
                 {digit.value}
               </animated.span>
             ))}
           </div>
         </div>
       </div>
-      <div ref={parentRef} className="w-full relative" style={{ height }}>
+      <div ref={setParentElement} className="w-full relative" style={{ height }}>
         <svg width="100%" height={height}>
-          <g
-            ref={chartRef}
-            transform={`translate(${width / 2}, ${height / 2})`}
-          />
+          <g ref={chartRef} transform={`translate(${width / 2}, ${height / 2})`} />
         </svg>
         <div className="w-full text-center text-xs italic text-gray-700 dark:text-gray-200 mt-1">
           Hover over a pie to see the full GPU name and its share
@@ -330,7 +292,7 @@ const GPUShareCryptoPieChart: React.FC<GPUShareCryptoPieChartProps> = ({
         </div>
       </div>
       <div
-        ref={popperRef}
+        ref={setPopperElement}
         style={{ ...popperStyles.popper, pointerEvents: "none" }}
         {...popperAttributes.popper}
       >
@@ -340,10 +302,7 @@ const GPUShareCryptoPieChart: React.FC<GPUShareCryptoPieChartProps> = ({
               {(popperReferenceElement as any).__data__.data.name}
             </div>
             <div className="text-sm">
-              {(
-                (popperReferenceElement as any).__data__.data.percentage * 100
-              ).toFixed(2)}
-              %
+              {((popperReferenceElement as any).__data__.data.percentage * 100).toFixed(2)}%
             </div>
           </div>
         )}

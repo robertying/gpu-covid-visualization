@@ -18,57 +18,44 @@ interface GPUShareTreeMapProps {
   height: number;
   progress: number;
 }
-const GPUShareTreeMap: React.FC<GPUShareTreeMapProps> = ({
-  height,
-  progress,
-}) => {
-  const parentRef = useRef<HTMLDivElement>(null);
+const GPUShareTreeMap: React.FC<GPUShareTreeMapProps> = ({ height, progress }) => {
+  const [parentElement, setParentElement] = useState<HTMLDivElement | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
-  const popperRef = useRef<HTMLDivElement>(null);
+  const [popperElement, setPopperElement] = useState<HTMLDivElement | null>(null);
 
-  const [popperReferenceElement, setPopperReferenceElement] =
-    useState<Element | null>(null);
+  const [popperReferenceElement, setPopperReferenceElement] = useState<Element | null>(null);
   const { styles: popperStyles, attributes: popperAttributes } = usePopper(
     popperReferenceElement,
-    popperRef.current,
+    popperElement,
     {
       placement: "auto",
       modifiers: [{ name: "offset", options: { offset: [0, 8] } }],
     },
   );
 
-  const width = useWidth(parentRef);
+  const width = useWidth(parentElement);
 
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [gpuData, setGpuData] = useState<Record<string, GPUShareDatum[]>>({});
 
   const dataDates = useMemo(() => Object.keys(gpuData), [gpuData]);
-  const startDateIndex = useMemo(
-    () => dataDates.indexOf("2020-01-01"),
-    [dataDates],
-  );
+  const startDateIndex = useMemo(() => dataDates.indexOf("2020-01-01"), [dataDates]);
   const date =
-    dataDates[
-      Math.floor(progress * (dataDates.length - startDateIndex)) +
-        startDateIndex
-    ] ?? dataDates[dataDates.length - 1];
+    dataDates[Math.floor(progress * (dataDates.length - startDateIndex)) + startDateIndex] ??
+    dataDates[dataDates.length - 1];
 
   const leaves = useMemo(() => {
     const data = gpuData[date];
-    const processedData = Object.entries(groupBy(data, "manufacturer")).map(
-      ([key, value]) => ({
-        name: key,
-        children: value.sort((a, b) => b.percentage - a.percentage),
-      }),
-    );
+    const processedData = Object.entries(groupBy(data, "manufacturer")).map(([key, value]) => ({
+      name: key,
+      children: value.sort((a, b) => b.percentage - a.percentage),
+    }));
 
     const root = d3
       .hierarchy<GPUShareDatum>({ children: processedData } as any)
       .sum((d) => d.percentage)
-      .sort(
-        (a, b) => b.value! - a.value!,
-      ) as unknown as d3.HierarchyRectangularNode<GPUShareDatum>;
+      .sort((a, b) => b.value! - a.value!) as unknown as d3.HierarchyRectangularNode<GPUShareDatum>;
     d3.treemap<GPUShareDatum>().size([width, height]).padding(2)(root);
 
     return root.leaves();
@@ -76,10 +63,7 @@ const GPUShareTreeMap: React.FC<GPUShareTreeMapProps> = ({
 
   const labelData = useMemo(
     () =>
-      leaves.filter(
-        (leaf) =>
-          leaf.x1 - leaf.x0 > 50 && leaf.y1 - leaf.y0 > 50 && leaf.data.name,
-      ),
+      leaves.filter((leaf) => leaf.x1 - leaf.x0 > 50 && leaf.y1 - leaf.y0 > 50 && leaf.data.name),
     [leaves],
   );
 
@@ -88,12 +72,7 @@ const GPUShareTreeMap: React.FC<GPUShareTreeMapProps> = ({
       d3
         .scaleOrdinal<string>()
         .domain(["AMD", "NVIDIA", "Intel", "Other"])
-        .range([
-          Colors.amdColor,
-          Colors.nvidiaColor,
-          Colors.intelColor,
-          "lightgrey",
-        ]),
+        .range([Colors.amdColor, Colors.nvidiaColor, Colors.intelColor, "lightgrey"]),
     [],
   );
 
@@ -110,16 +89,11 @@ const GPUShareTreeMap: React.FC<GPUShareTreeMapProps> = ({
       return;
     }
 
-    const t = d3
-      .transition()
-      .duration(animationDuration)
-      .ease(d3.easeCubicInOut);
+    const t = d3.transition().duration(animationDuration).ease(d3.easeCubicInOut);
 
     const cells = d3
       .select(svgRef.current)
-      .selectAll<SVGRectElement, d3.HierarchyRectangularNode<GPUShareDatum>>(
-        "rect",
-      )
+      .selectAll<SVGRectElement, d3.HierarchyRectangularNode<GPUShareDatum>>("rect")
       .data(leaves, (d) => d.data.name)
       .join(
         (enter) =>
@@ -146,13 +120,7 @@ const GPUShareTreeMap: React.FC<GPUShareTreeMapProps> = ({
             .attr("fill", (d) => categoryColorScale(d.data.manufacturer))
             .attr("width", (d) => d.x1 - d.x0)
             .attr("height", (d) => d.y1 - d.y0),
-        (exit) =>
-          exit
-            .transition(t)
-            .attr("width", 0)
-            .attr("height", 0)
-            .attr("opacity", 0)
-            .remove(),
+        (exit) => exit.transition(t).attr("width", 0).attr("height", 0).attr("opacity", 0).remove(),
       );
     cells
       .transition(t)
@@ -203,15 +171,11 @@ const GPUShareTreeMap: React.FC<GPUShareTreeMapProps> = ({
   if (loading) {
     return (
       <div
-        ref={parentRef}
+        ref={setParentElement}
         className="w-full flex justify-center items-center bg-gray-200 dark:bg-gray-700"
         style={{ height }}
       >
-        <div>
-          {failed
-            ? "Couldn't load the data. Reload the page to try again."
-            : "Loading..."}
-        </div>
+        <div>{failed ? "Couldn't load the data. Reload the page to try again." : "Loading..."}</div>
       </div>
     );
   }
@@ -247,15 +211,12 @@ const GPUShareTreeMap: React.FC<GPUShareTreeMapProps> = ({
           </div>
         </div>
         {dateTransitions((style, date) => (
-          <animated.div
-            className="absolute tabular-nums font-mono ml-1"
-            style={style}
-          >
+          <animated.div className="absolute tabular-nums font-mono ml-1" style={style}>
             {dayjs(date).format("MMM YYYY")}
           </animated.div>
         ))}
       </div>
-      <div ref={parentRef} className="w-full relative" style={{ height }}>
+      <div ref={setParentElement} className="w-full relative" style={{ height }}>
         <svg ref={svgRef} width="100%" height={height} />
         <div className="w-full text-center text-xs italic text-gray-700 dark:text-gray-200 mt-1">
           Hover over a rectangle to see the full GPU name and its share
@@ -275,7 +236,7 @@ const GPUShareTreeMap: React.FC<GPUShareTreeMapProps> = ({
         </div>
       </div>
       <div
-        ref={popperRef}
+        ref={setPopperElement}
         style={{ ...popperStyles.popper, pointerEvents: "none" }}
         {...popperAttributes.popper}
       >
@@ -285,10 +246,7 @@ const GPUShareTreeMap: React.FC<GPUShareTreeMapProps> = ({
               {(popperReferenceElement as any).__data__.data.name}
             </div>
             <div className="text-sm">
-              {(
-                (popperReferenceElement as any).__data__.data.percentage * 100
-              ).toFixed(2)}
-              %
+              {((popperReferenceElement as any).__data__.data.percentage * 100).toFixed(2)}%
             </div>
           </div>
         )}

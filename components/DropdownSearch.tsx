@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { usePopper } from "react-popper";
 import Fuse from "fuse.js";
 import useWidth from "lib/useWidth";
@@ -9,21 +9,17 @@ export interface DropdownSearchProps {
   onAdd?: (gpu: string) => void;
 }
 
-const DropdownSearch: React.FC<DropdownSearchProps> = ({
-  data,
-  placeholder,
-  onAdd,
-}) => {
-  const popperRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+const DropdownSearch: React.FC<DropdownSearchProps> = ({ data, placeholder, onAdd }) => {
+  const [popperElement, setPopperElement] = useState<HTMLDivElement | null>(null);
+  const [inputElement, setInputElement] = useState<HTMLInputElement | null>(null);
 
-  const width = useWidth(inputRef);
+  const width = useWidth(inputElement);
 
   const { styles: popperStyles, attributes: popperAttributes } = usePopper(
-    inputRef.current,
-    popperRef.current,
+    inputElement,
+    popperElement,
     {
-      placement: "bottom",
+      placement: "bottom-start",
       modifiers: [{ name: "offset", options: { offset: [0, 4] } }],
     },
   );
@@ -43,7 +39,7 @@ const DropdownSearch: React.FC<DropdownSearchProps> = ({
   return (
     <div className="relative flex items-center">
       <input
-        ref={inputRef}
+        ref={setInputElement}
         className="bg-gray-100 hover:bg-gray-300 dark:bg-gray-800 dark:hover:bg-gray-600 font-semibold text-sm py-1 px-2 rounded-sm w-full"
         type="text"
         placeholder={placeholder}
@@ -52,6 +48,8 @@ const DropdownSearch: React.FC<DropdownSearchProps> = ({
       />
       {searchQuery && (
         <button
+          type="button"
+          aria-label="Clear search"
           className="hover:bg-gray-300 active:bg-opacity-60 dark:hover:bg-gray-600 dark:active:bg-opacity-60 rounded-full w-4 h-4 absolute right-2 inset-y-0 my-auto"
           onClick={() => setSearchQuery("")}
         >
@@ -71,7 +69,7 @@ const DropdownSearch: React.FC<DropdownSearchProps> = ({
         </button>
       )}
       <div
-        ref={popperRef}
+        ref={setPopperElement}
         style={{ ...popperStyles.popper, zIndex: 50 }}
         {...popperAttributes.popper}
       >
