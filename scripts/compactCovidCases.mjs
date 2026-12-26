@@ -14,9 +14,7 @@ export function compactCovidCases(groupedData) {
         code: rows[0].code,
         start: rows[0].date,
         gaps: rows.map((row, i) =>
-          i === 0
-            ? 0
-            : (Date.parse(row.date) - Date.parse(rows[i - 1].date)) / DAY,
+          i === 0 ? 0 : (Date.parse(row.date) - Date.parse(rows[i - 1].date)) / DAY,
         ),
         newCases: rows.map((row) => row.newCases),
       },

@@ -4,9 +4,7 @@ import { parseCSV } from "./parseCSV.mjs";
 import { compactCovidCases } from "./compactCovidCases.mjs";
 
 const indexData = await parseCSV("./datasets/raw/covid-19-index.csv");
-const filteredIndexData = indexData.filter(
-  (row) => row.aggregation_level === "0",
-);
+const filteredIndexData = indexData.filter((row) => row.aggregation_level === "0");
 const countryIndices = filteredIndexData.map((row) => row.location_key);
 const countryMap = filteredIndexData.reduce((acc, row) => {
   acc[row.location_key] = row.country_name;
@@ -14,9 +12,7 @@ const countryMap = filteredIndexData.reduce((acc, row) => {
 }, {});
 const countrySet = new Set(countryIndices);
 
-const epidemiologyData = await parseCSV(
-  "./datasets/raw/covid-19-epidemiology.csv",
-);
+const epidemiologyData = await parseCSV("./datasets/raw/covid-19-epidemiology.csv");
 
 const data = [];
 for (const row of epidemiologyData) {

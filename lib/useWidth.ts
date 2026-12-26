@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
 
-const useWidth = (ref: React.RefObject<HTMLElement | null>) => {
+const useWidth = (element: HTMLElement | null) => {
   const [width, setWidth] = useState(0);
 
   useEffect(() => {
-    const element = ref.current;
     if (!element) {
       return;
     }
@@ -18,7 +17,7 @@ const useWidth = (ref: React.RefObject<HTMLElement | null>) => {
     return () => {
       resizeObserver.unobserve(element);
     };
-  }, [ref]);
+  }, [element]);
 
   return width;
 };

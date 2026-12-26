@@ -15,6 +15,8 @@ const Chip: React.FC<
       <div>{label}</div>
       {onDelete && (
         <button
+          type="button"
+          aria-label={`Remove ${label}`}
           className="hover:bg-gray-400 active:bg-opacity-60 dark:hover:bg-gray-500 dark:active:bg-opacity-60 rounded-full w-4 h-4 ml-0.5"
           onClick={onDelete}
         >

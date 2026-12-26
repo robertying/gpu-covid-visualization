@@ -18,27 +18,27 @@ interface GPUPerformanceShareScatterPlotProps {
   height: number;
   inView: boolean;
 }
-const GPUPerformanceShareScatterPlot: React.FC<
-  GPUPerformanceShareScatterPlotProps
-> = ({ height, inView }) => {
-  const parentRef = useRef<HTMLDivElement>(null);
+const GPUPerformanceShareScatterPlot: React.FC<GPUPerformanceShareScatterPlotProps> = ({
+  height,
+  inView,
+}) => {
+  const [parentElement, setParentElement] = useState<HTMLDivElement | null>(null);
   const chartRef = useRef<SVGGElement>(null);
   const xAxisRef = useRef<SVGGElement>(null);
   const yAxisRef = useRef<SVGGElement>(null);
-  const popperRef = useRef<HTMLDivElement>(null);
+  const [popperElement, setPopperElement] = useState<HTMLDivElement | null>(null);
 
-  const [popperReferenceElement, setPopperReferenceElement] =
-    useState<Element | null>(null);
+  const [popperReferenceElement, setPopperReferenceElement] = useState<Element | null>(null);
   const { styles: popperStyles, attributes: popperAttributes } = usePopper(
     popperReferenceElement,
-    popperRef.current,
+    popperElement,
     {
       placement: "auto",
       modifiers: [{ name: "offset", options: { offset: [0, 8] } }],
     },
   );
 
-  const width = useWidth(parentRef);
+  const width = useWidth(parentElement);
 
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -96,10 +96,7 @@ const GPUPerformanceShareScatterPlot: React.FC<
 
     const chart = d3.select(chartRef.current);
 
-    const t = d3
-      .transition()
-      .duration(animationDuration)
-      .ease(d3.easeCubicInOut);
+    const t = d3.transition().duration(animationDuration).ease(d3.easeCubicInOut);
 
     const dots = chart
       .selectAll<SVGCircleElement, GPUShareDatum>("circle")
@@ -111,9 +108,7 @@ const GPUPerformanceShareScatterPlot: React.FC<
             .attr("cx", (d) => xScale(d.percentage * 100))
             .attr("cy", (d) => yScale(gpuBenchmarkData[d.name]))
             .attr("fill", (d) =>
-              d.manufacturer === "NVIDIA"
-                ? Colors.nvidiaColor
-                : Colors.amdColor,
+              d.manufacturer === "NVIDIA" ? Colors.nvidiaColor : Colors.amdColor,
             )
             .attr("opacity", 0)
             .attr("r", 5)
@@ -136,9 +131,7 @@ const GPUPerformanceShareScatterPlot: React.FC<
             .attr("cx", (d) => xScale(d.percentage * 100))
             .attr("cy", (d) => yScale(gpuBenchmarkData[d.name]))
             .attr("fill", (d) =>
-              d.manufacturer === "NVIDIA"
-                ? Colors.nvidiaColor
-                : Colors.amdColor,
+              d.manufacturer === "NVIDIA" ? Colors.nvidiaColor : Colors.amdColor,
             ),
         (exit) => exit.transition(t).attr("opacity", 0).attr("r", 0).remove(),
       );
@@ -146,9 +139,7 @@ const GPUPerformanceShareScatterPlot: React.FC<
       .transition(t)
       .attr("cx", (d) => xScale(d.percentage * 100))
       .attr("cy", (d) => yScale(gpuBenchmarkData[d.name]))
-      .attr("fill", (d) =>
-        d.manufacturer === "NVIDIA" ? Colors.nvidiaColor : Colors.amdColor,
-      )
+      .attr("fill", (d) => (d.manufacturer === "NVIDIA" ? Colors.nvidiaColor : Colors.amdColor))
       .attr("opacity", 0.75)
       .attr("r", 5)
       .style("pointer-events", "auto");
@@ -212,15 +203,11 @@ const GPUPerformanceShareScatterPlot: React.FC<
   if (loading) {
     return (
       <div
-        ref={parentRef}
+        ref={setParentElement}
         className="w-full flex justify-center items-center bg-gray-200 dark:bg-gray-700"
         style={{ height }}
       >
-        <div>
-          {failed
-            ? "Couldn't load the data. Reload the page to try again."
-            : "Loading..."}
-        </div>
+        <div>{failed ? "Couldn't load the data. Reload the page to try again." : "Loading..."}</div>
       </div>
     );
   }
@@ -246,10 +233,7 @@ const GPUPerformanceShareScatterPlot: React.FC<
         </div>
         <div className="flex items-center justify-between">
           {dateTransitions((style, date) => (
-            <animated.div
-              className="absolute tabular-nums font-mono ml-1"
-              style={style}
-            >
+            <animated.div className="absolute tabular-nums font-mono ml-1" style={style}>
               {dayjs(date).format("MMM YYYY")}
             </animated.div>
           ))}
@@ -271,13 +255,10 @@ const GPUPerformanceShareScatterPlot: React.FC<
           </div>
         </div>
       </div>
-      <div ref={parentRef} className="w-full relative" style={{ height }}>
+      <div ref={setParentElement} className="w-full relative" style={{ height }}>
         <svg width="100%" height={height}>
           <g ref={chartRef} />
-          <g
-            ref={xAxisRef}
-            transform={`translate(0, ${height - Margins.bottom})`}
-          >
+          <g ref={xAxisRef} transform={`translate(0, ${height - Margins.bottom})`}>
             <text
               textAnchor="end"
               fill="currentColor"
@@ -302,12 +283,11 @@ const GPUPerformanceShareScatterPlot: React.FC<
           </g>
         </svg>
         <div className="w-full text-center text-xs italic text-gray-700 dark:text-gray-200 mt-1">
-          Pause and hover over a dot to see the full GPU name, its benchmark and
-          share
+          Pause and hover over a dot to see the full GPU name, its benchmark and share
         </div>
       </div>
       <div
-        ref={popperRef}
+        ref={setPopperElement}
         style={{ ...popperStyles.popper, pointerEvents: "none" }}
         {...popperAttributes.popper}
       >
@@ -317,15 +297,10 @@ const GPUPerformanceShareScatterPlot: React.FC<
               {(popperReferenceElement as any).__data__.name}
             </div>
             <div className="text-sm">
-              Benchmark:{" "}
-              {gpuBenchmarkData[(popperReferenceElement as any).__data__.name]}
+              Benchmark: {gpuBenchmarkData[(popperReferenceElement as any).__data__.name]}
             </div>
             <div className="text-sm">
-              Share:{" "}
-              {(
-                (popperReferenceElement as any).__data__.percentage * 100
-              ).toFixed(2)}
-              %
+              Share: {((popperReferenceElement as any).__data__.percentage * 100).toFixed(2)}%
             </div>
           </div>
         )}

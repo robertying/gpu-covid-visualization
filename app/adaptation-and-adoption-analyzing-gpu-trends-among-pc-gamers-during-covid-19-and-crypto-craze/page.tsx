@@ -59,8 +59,7 @@ const parallaxTimeLineConfig = [
   {
     offset: 2.31,
     date: "Jan 1, 2022",
-    content:
-      "Europe passed 100 million cases amidst a surge in the Omicron variant.",
+    content: "Europe passed 100 million cases amidst a surge in the Omicron variant.",
   },
   {
     offset: 3.06,
@@ -76,12 +75,7 @@ const parallaxTimeLineConfig = [
   },
 ];
 
-function interpolateBlur(
-  start: number,
-  end: number,
-  startDelta: number,
-  endDelta: number,
-) {
+function interpolateBlur(start: number, end: number, startDelta: number, endDelta: number) {
   const a1 = start + startDelta;
   const a2 = end - endDelta;
   return function (x: number) {
@@ -114,13 +108,10 @@ const HomePage: React.FC = () => {
       return;
     }
 
-    const parallaxContainer = parallaxRef.current.container
-      .current as HTMLDivElement;
+    const parallaxContainer = parallaxRef.current.container.current as HTMLDivElement;
     const handleScroll = throttle(() => {
       if (parallaxRef.current) {
-        setParallaxOffset(
-          parallaxRef.current.current / parallaxRef.current.space,
-        );
+        setParallaxOffset(parallaxRef.current.current / parallaxRef.current.space);
       }
     }, 100);
     parallaxContainer.addEventListener("scroll", handleScroll);
@@ -139,18 +130,17 @@ const HomePage: React.FC = () => {
       >
         <ParallaxLayer className={`${layerClassName}`} offset={0}>
           <h1 style={{ lineHeight: 1.25 }}>
-            Adaptation and Adoption: Analyzing GPU Trends Among PC Gamers During
-            COVID-19 and Crypto Craze
+            Adaptation and Adoption: Analyzing GPU Trends Among PC Gamers During COVID-19 and Crypto
+            Craze
           </h1>
           <time className="italic font-medium">March 2023</time>
           <p>
-            Over the past three years, the world has been facing unprecedented
-            challenges due to the COVID-19 pandemic and the resulting economic
-            downturn. The PC gaming industry has been no exception, with many
-            gamers forced to adapt to the new reality of remote work and social
-            distancing. At the same time, the crypto craze has caused waves in
-            the technology sector, with cryptocurrency mining driving up demand
-            for high-performance graphics cards (GPUs).
+            Over the past three years, the world has been facing unprecedented challenges due to the
+            COVID-19 pandemic and the resulting economic downturn. The PC gaming industry has been
+            no exception, with many gamers forced to adapt to the new reality of remote work and
+            social distancing. At the same time, the crypto craze has caused waves in the technology
+            sector, with cryptocurrency mining driving up demand for high-performance graphics cards
+            (GPUs).
           </p>
           <p>
             {`In this interactive visual explainer, we explore how PC gamers
@@ -196,8 +186,7 @@ const HomePage: React.FC = () => {
             progress={
               parallaxOffset > parallaxPageConfig.gpuShares.start
                 ? (parallaxOffset - parallaxPageConfig.gpuShares.start) /
-                  (parallaxPageConfig.gpuShares.end -
-                    parallaxPageConfig.gpuShares.start)
+                  (parallaxPageConfig.gpuShares.end - parallaxPageConfig.gpuShares.start)
                 : 0
             }
           />
@@ -221,40 +210,32 @@ const HomePage: React.FC = () => {
             </div>
           </ParallaxLayer>
         ))}
-        <ParallaxLayer
-          className={layerClassName}
-          offset={parallaxPageConfig.gpuShares.end + 0.9}
-        >
+        <ParallaxLayer className={layerClassName} offset={parallaxPageConfig.gpuShares.end + 0.9}>
           <section>
             <p>
-              As evident from the treemap plot, NVIDIA GPUs have consistently
-              been the top choice among PC gamers, followed by AMD and Intel.
-              However, as most PCs come equipped with both a high-performance
-              discrete NVIDIA or AMD GPU and a mediocre integrated Intel GPU,
-              the real competition for gaming GPUs is between NVIDIA and AMD.
+              As evident from the treemap plot, NVIDIA GPUs have consistently been the top choice
+              among PC gamers, followed by AMD and Intel. However, as most PCs come equipped with
+              both a high-performance discrete NVIDIA or AMD GPU and a mediocre integrated Intel
+              GPU, the real competition for gaming GPUs is between NVIDIA and AMD.
             </p>
             <p>
-              Surprisingly, the NVIDIA GeForce GTX 1060 held its position as the
-              most popular GPU for an extended period of time during the
-              pandemic, and even its designated successor, the RTX 2060, failed
-              to dethrone it. In fact, the RTX 3060 took over the third spot
-              from the RTX 2060 at the start of 2023. Notably, the 20 series
-              GPUs had poor adoption rates among gamers, who seemed to prefer
-              their old GTX 1060 or the newer budget-friendly version of the 20
-              series equivalent, the GTX 1650.
+              Surprisingly, the NVIDIA GeForce GTX 1060 held its position as the most popular GPU
+              for an extended period of time during the pandemic, and even its designated successor,
+              the RTX 2060, failed to dethrone it. In fact, the RTX 3060 took over the third spot
+              from the RTX 2060 at the start of 2023. Notably, the 20 series GPUs had poor adoption
+              rates among gamers, who seemed to prefer their old GTX 1060 or the newer
+              budget-friendly version of the 20 series equivalent, the GTX 1650.
             </p>
           </section>
           <section className="bg-white dark:bg-black pb-2">
             <h2>Performance vs Popularity</h2>
             <p>
-              Despite the dominance of NVIDIA and AMD in the gaming GPU market,
-              not all cards are created equal. As we saw in the previous
-              section, the NVIDIA GeForce GTX 1060 remained the most popular GPU
-              among PC gamers for an extended period of time during the
-              pandemic, even as newer cards were released. But what factors
-              contributed to its sustained popularity, and how did the marketing
-              and performance of other cards affect their adoption rates? In
-              this section, we dive deeper into the GPU benchmark data to
+              Despite the dominance of NVIDIA and AMD in the gaming GPU market, not all cards are
+              created equal. As we saw in the previous section, the NVIDIA GeForce GTX 1060 remained
+              the most popular GPU among PC gamers for an extended period of time during the
+              pandemic, even as newer cards were released. But what factors contributed to its
+              sustained popularity, and how did the marketing and performance of other cards affect
+              their adoption rates? In this section, we dive deeper into the GPU benchmark data to
               explore these questions.
             </p>
           </section>
@@ -269,8 +250,7 @@ const HomePage: React.FC = () => {
           <GPUPerformanceShareScatterPlot
             height={500}
             inView={
-              parallaxOffset >=
-                parallaxPageConfig.gpuPerformance.start + 0.01 &&
+              parallaxOffset >= parallaxPageConfig.gpuPerformance.start + 0.01 &&
               parallaxOffset <= parallaxPageConfig.gpuPerformance.end - 0.01
             }
           />
@@ -295,24 +275,22 @@ const HomePage: React.FC = () => {
                 manufacturers.`}
             </p>
             <p>
-              Overall, our analysis suggests that while performance is certainly
-              a key factor, other factors such as availability and marketing
-              play a significant role in the adoption of GPUs among PC gamers.
+              Overall, our analysis suggests that while performance is certainly a key factor, other
+              factors such as availability and marketing play a significant role in the adoption of
+              GPUs among PC gamers.
             </p>
           </section>
           <section className="bg-white dark:bg-black pb-2">
             <h2>The Pandemic</h2>
             <p>
-              The COVID-19 pandemic has had far-reaching consequences,
-              disrupting not only our daily lives but also global supply chains,
-              causing a severe shortage of computer chips. As GPUs heavily rely
-              on the most advanced chip design, this has had a direct impact on
-              their production and availability. But how has this affected the
-              adoption and availability of GPUs worldwide? Did the pandemic and
-              chip shortage have a different impact from countries that are
-              major suppliers of GPUs like China, compared to major consumer
-              countries like the United States? Moreover, did different GPUs
-              react differently?
+              The COVID-19 pandemic has had far-reaching consequences, disrupting not only our daily
+              lives but also global supply chains, causing a severe shortage of computer chips. As
+              GPUs heavily rely on the most advanced chip design, this has had a direct impact on
+              their production and availability. But how has this affected the adoption and
+              availability of GPUs worldwide? Did the pandemic and chip shortage have a different
+              impact from countries that are major suppliers of GPUs like China, compared to major
+              consumer countries like the United States? Moreover, did different GPUs react
+              differently?
             </p>
           </section>
         </ParallaxLayer>
@@ -325,22 +303,15 @@ const HomePage: React.FC = () => {
           style={{
             filter: `blur(${
               (parallaxOffset <=
-              (parallaxPageConfig.gpuCovid.start +
-                parallaxPageConfig.gpuCovid.end) /
-                2 -
-                0.3
+              (parallaxPageConfig.gpuCovid.start + parallaxPageConfig.gpuCovid.end) / 2 - 0.3
                 ? interpolateBlur(
                     parallaxPageConfig.gpuCovid.start,
-                    (parallaxPageConfig.gpuCovid.start +
-                      parallaxPageConfig.gpuCovid.end) /
-                      2,
+                    (parallaxPageConfig.gpuCovid.start + parallaxPageConfig.gpuCovid.end) / 2,
                     0.3,
                     0.3,
                   )(parallaxOffset)
                 : interpolateBlur(
-                    (parallaxPageConfig.gpuCovid.start +
-                      parallaxPageConfig.gpuCovid.end) /
-                      2,
+                    (parallaxPageConfig.gpuCovid.start + parallaxPageConfig.gpuCovid.end) / 2,
                     parallaxPageConfig.gpuCovid.end - 0.25,
                     0.15,
                     0,
@@ -352,14 +323,9 @@ const HomePage: React.FC = () => {
             height={500}
             showOnly30seriesData={
               parallaxOffset <=
-              (parallaxPageConfig.gpuCovid.start +
-                parallaxPageConfig.gpuCovid.end) /
-                2 -
-                0.3
+              (parallaxPageConfig.gpuCovid.start + parallaxPageConfig.gpuCovid.end) / 2 - 0.3
             }
-            showCustomizedControls={
-              parallaxOffset >= parallaxPageConfig.gpuCovid.end - 0.8
-            }
+            showCustomizedControls={parallaxOffset >= parallaxPageConfig.gpuCovid.end - 0.8}
           />
         </ParallaxLayer>
         <ParallaxLayer
@@ -376,14 +342,12 @@ const HomePage: React.FC = () => {
                 higher growth rates during this time.`}
             </p>
             <p>
-              Looking at the relationship between COVID-19 and GPU adoption, we
-              see that after the first wave of the pandemic, the shares of RTX
-              3060 and RTX 3060 Ti increased while the shares of RTX 3090 and
-              RTX 3080 remained stable. After the spike in cases caused by the
-              Omicron variant, many 30 series GPUs saw an increase in shares as
-              COVID-19 cases decreased. However, shares of the high-end RTX 3080
-              Ti and RTX 3090 remained relatively unchanged throughout the
-              pandemic.
+              Looking at the relationship between COVID-19 and GPU adoption, we see that after the
+              first wave of the pandemic, the shares of RTX 3060 and RTX 3060 Ti increased while the
+              shares of RTX 3090 and RTX 3080 remained stable. After the spike in cases caused by
+              the Omicron variant, many 30 series GPUs saw an increase in shares as COVID-19 cases
+              decreased. However, shares of the high-end RTX 3080 Ti and RTX 3090 remained
+              relatively unchanged throughout the pandemic.
             </p>
           </section>
         </ParallaxLayer>
@@ -393,11 +357,10 @@ const HomePage: React.FC = () => {
         >
           <section>
             <p>
-              The NVIDIA GTX 1060 remains one of the most popular graphics cards
-              in the gaming world, even years after its release. It was
-              affordable and handled AAA games well, which contributed to its
-              astonishing adoption rate. Surprisingly, the pandemic prolonged
-              its popularity even as newer models were released.
+              The NVIDIA GTX 1060 remains one of the most popular graphics cards in the gaming
+              world, even years after its release. It was affordable and handled AAA games well,
+              which contributed to its astonishing adoption rate. Surprisingly, the pandemic
+              prolonged its popularity even as newer models were released.
             </p>
             <p>
               {`The RTX 2060 and RTX 3060 were intended to replace the GTX 1060,
@@ -408,16 +371,14 @@ const HomePage: React.FC = () => {
                 for gamers to acquire the newer models.`}
             </p>
             <p>
-              As the pandemic comes to an end, it will be interesting to see if
-              the popularity of the GTX 1060 continues or if gamers will finally
-              switch to newer models.
+              As the pandemic comes to an end, it will be interesting to see if the popularity of
+              the GTX 1060 continues or if gamers will finally switch to newer models.
             </p>
             <br />
             <p className="italic font-semibold">
-              Continue scrolling and explore more by selecting different
-              countries and playing with various GPU selections. For example,
-              choose China and select 80 suffixed GPUs from NVIDIA. What
-              interesting patterns or trends can you discover?
+              Continue scrolling and explore more by selecting different countries and playing with
+              various GPU selections. For example, choose China and select 80 suffixed GPUs from
+              NVIDIA. What interesting patterns or trends can you discover?
             </p>
           </section>
         </ParallaxLayer>
@@ -428,17 +389,15 @@ const HomePage: React.FC = () => {
           <section className="bg-white dark:bg-black pb-2">
             <h2>Crypto Craze</h2>
             <p>
-              As the COVID-19 pandemic caused disruptions to global supply
-              chains and chip shortages, the gaming industry has been facing
-              challenges in the production and availability of GPUs. At the same
-              time, the rise of cryptocurrency mining has created additional
-              demand for GPUs, further driving up prices and exacerbating the
-              scarcity of GPUs in the market. In this section, we will explore
-              the correlation between the adoption of GPUs and the price of
-              Ethereum (ETH), one of the most popular cryptocurrencies at the
-              time, through a pie chart visualization of GPU shares with ETH
-              price as the radius. We will discuss how the crypto craze has
-              affected the availability and affordability of GPUs for gamers.
+              As the COVID-19 pandemic caused disruptions to global supply chains and chip
+              shortages, the gaming industry has been facing challenges in the production and
+              availability of GPUs. At the same time, the rise of cryptocurrency mining has created
+              additional demand for GPUs, further driving up prices and exacerbating the scarcity of
+              GPUs in the market. In this section, we will explore the correlation between the
+              adoption of GPUs and the price of Ethereum (ETH), one of the most popular
+              cryptocurrencies at the time, through a pie chart visualization of GPU shares with ETH
+              price as the radius. We will discuss how the crypto craze has affected the
+              availability and affordability of GPUs for gamers.
             </p>
           </section>
         </ParallaxLayer>
@@ -454,8 +413,7 @@ const HomePage: React.FC = () => {
             progress={
               parallaxOffset > parallaxPageConfig.gpuCrypto.start
                 ? (parallaxOffset - parallaxPageConfig.gpuCrypto.start) /
-                  (parallaxPageConfig.gpuCrypto.end -
-                    parallaxPageConfig.gpuCrypto.start)
+                  (parallaxPageConfig.gpuCrypto.end - parallaxPageConfig.gpuCrypto.start)
                 : 0
             }
           />
@@ -481,10 +439,9 @@ const HomePage: React.FC = () => {
                 that limited cryptocurrency mining hash rate in May 2021.`}
             </p>
             <p>
-              Therefore, it seems that gamers who blamed crypto for the shortage
-              of GPUs may have had a weaker argument, as the supply chain issues
-              and scalper hoarding might be the main factors impacting
-              availability. Despite the hype around cryptocurrency, the GPU
+              Therefore, it seems that gamers who blamed crypto for the shortage of GPUs may have
+              had a weaker argument, as the supply chain issues and scalper hoarding might be the
+              main factors impacting availability. Despite the hype around cryptocurrency, the GPU
               market remained largely unaffected by the craze.
             </p>
           </section>
@@ -497,11 +454,7 @@ const HomePage: React.FC = () => {
           <section>
             <h2>Author</h2>
             <p>
-              <a
-                className="pointer-events-auto"
-                href="https://ruiying.io"
-                target="_blank"
-              >
+              <a className="pointer-events-auto" href="https://ruiying.io" target="_blank">
                 Rui Ying
               </a>
             </p>
@@ -571,15 +524,13 @@ const HomePage: React.FC = () => {
             </ul>
             <h3>Data Processing</h3>
             <p>
-              GPU Benchmarks were taken from the website, saved in a CSV file
-              and then manually processed into a JSON file. To make the data
-              consistent with Steam Hardware Surveys, some GPU SKUs and their
-              scores were merged. For example, GTX 1060 6G and GTX 1060 3G were
-              put together as one GTX 1060 with their scores averaged.
+              GPU Benchmarks were taken from the website, saved in a CSV file and then manually
+              processed into a JSON file. To make the data consistent with Steam Hardware Surveys,
+              some GPU SKUs and their scores were merged. For example, GTX 1060 6G and GTX 1060 3G
+              were put together as one GTX 1060 with their scores averaged.
             </p>
             <p>
-              For all other datasets, processing was done using JavaScript
-              scripts. See{" "}
+              For all other datasets, processing was done using JavaScript scripts. See{" "}
               <a
                 className="pointer-events-auto"
                 href="https://github.com/robertying/gpu-covid-visualization/tree/main/scripts"

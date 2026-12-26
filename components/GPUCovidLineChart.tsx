@@ -47,27 +47,26 @@ const GPUCovidLineChart: React.FC<GPUCovidLineChartProps> = ({
   showOnly30seriesData,
   showCustomizedControls,
 }) => {
-  const parentRef = useRef<HTMLDivElement>(null);
+  const [parentElement, setParentElement] = useState<HTMLDivElement | null>(null);
   const gpuLineRef = useRef<SVGGElement>(null);
   const covidLineRef = useRef<SVGGElement>(null);
   const xAxisRef = useRef<SVGGElement>(null);
   const gpuAxisRef = useRef<SVGGElement>(null);
   const covidAxisRef = useRef<SVGGElement>(null);
   const tooltipLineRef = useRef<SVGLineElement>(null);
-  const popperRef = useRef<HTMLDivElement>(null);
+  const [popperElement, setPopperElement] = useState<HTMLDivElement | null>(null);
 
-  const [popperReferenceElement, setPopperReferenceElement] =
-    useState<Element | null>(null);
+  const [popperReferenceElement, setPopperReferenceElement] = useState<Element | null>(null);
   const { styles: popperStyles, attributes: popperAttributes } = usePopper(
     popperReferenceElement,
-    popperRef.current,
+    popperElement,
     {
       placement: "auto",
       modifiers: [{ name: "offset", options: { offset: [0, 100] } }],
     },
   );
 
-  const width = useWidth(parentRef);
+  const width = useWidth(parentElement);
 
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -89,8 +88,7 @@ const GPUCovidLineChart: React.FC<GPUCovidLineChartProps> = ({
   const [selectedGpus, setSelectedGpus] = useState<string[]>(
     showOnly30seriesData ? _30SeriesGpus : _60SeriesGpus,
   );
-  const [prevShowOnly30seriesData, setPrevShowOnly30seriesData] =
-    useState(showOnly30seriesData);
+  const [prevShowOnly30seriesData, setPrevShowOnly30seriesData] = useState(showOnly30seriesData);
   if (showOnly30seriesData !== prevShowOnly30seriesData) {
     setPrevShowOnly30seriesData(showOnly30seriesData);
     setSelectedGpus(showOnly30seriesData ? _30SeriesGpus : _60SeriesGpus);
@@ -114,13 +112,9 @@ const GPUCovidLineChart: React.FC<GPUCovidLineChartProps> = ({
         ? selectedGpuData
             .map((d) => ({
               name: d.name,
-              value: d.values.find(
-                (v) => v.date.getTime() === hoveredDate.getTime(),
-              ),
+              value: d.values.find((v) => v.date.getTime() === hoveredDate.getTime()),
             }))
-            .sort(
-              (a, b) => (b.value?.percentage ?? 0) - (a.value?.percentage ?? 0),
-            )
+            .sort((a, b) => (b.value?.percentage ?? 0) - (a.value?.percentage ?? 0))
         : [],
     [hoveredDate, selectedGpuData],
   );
@@ -150,11 +144,7 @@ const GPUCovidLineChart: React.FC<GPUCovidLineChartProps> = ({
     () =>
       d3
         .scaleTime()
-        .domain(
-          showOnly30seriesData || showCovidDates
-            ? _30SeriesDates
-            : _60SeriesDates,
-        )
+        .domain(showOnly30seriesData || showCovidDates ? _30SeriesDates : _60SeriesDates)
         .range([Margins.left, width - Margins.right]),
     [showOnly30seriesData, showCovidDates, width],
   );
@@ -206,24 +196,20 @@ const GPUCovidLineChart: React.FC<GPUCovidLineChartProps> = ({
     (async () => {
       const gpuSharesByNameData = await getGpuSharesByNameData();
       const covidCasesByCountryData = await getCovidCasesByCountryData();
-      const gpuData = Object.entries(gpuSharesByNameData).map(
-        ([key, value]) => ({
-          name: key,
-          values: value.map((d) => ({
-            ...d,
-            date: new Date(d.date),
-          })),
-        }),
-      );
-      const covidData = Object.entries(covidCasesByCountryData).map(
-        ([key, value]) => ({
-          name: key,
-          values: value.map((d) => ({
-            ...d,
-            date: new Date(d.date),
-          })),
-        }),
-      );
+      const gpuData = Object.entries(gpuSharesByNameData).map(([key, value]) => ({
+        name: key,
+        values: value.map((d) => ({
+          ...d,
+          date: new Date(d.date),
+        })),
+      }));
+      const covidData = Object.entries(covidCasesByCountryData).map(([key, value]) => ({
+        name: key,
+        values: value.map((d) => ({
+          ...d,
+          date: new Date(d.date),
+        })),
+      }));
       setGpuData(gpuData);
       setCovidData(covidData);
       setLoading(false);
@@ -241,18 +227,11 @@ const GPUCovidLineChart: React.FC<GPUCovidLineChartProps> = ({
       return;
     }
 
-    const t = d3
-      .transition()
-      .duration(animationDuration)
-      .ease(d3.easeCubicInOut);
+    const t = d3.transition().duration(animationDuration).ease(d3.easeCubicInOut);
 
     d3.select(xAxisRef.current).transition(t).call(d3.axisBottom(xScale));
-    d3.select(gpuAxisRef.current)
-      .transition(t)
-      .call(d3.axisLeft(gpuShareScale));
-    d3.select(covidAxisRef.current)
-      .transition(t)
-      .call(d3.axisRight(newCaseScale));
+    d3.select(gpuAxisRef.current).transition(t).call(d3.axisLeft(gpuShareScale));
+    d3.select(covidAxisRef.current).transition(t).call(d3.axisRight(newCaseScale));
 
     const gpuLines = d3
       .select(gpuLineRef.current)
@@ -295,8 +274,7 @@ const GPUCovidLineChart: React.FC<GPUCovidLineChartProps> = ({
             .attr("stroke", "currentColor")
             .attr("stroke-width", "0.1rem")
             .style("pointer-events", "none"),
-        (update) =>
-          update.transition(t).attr("d", (d) => newCaseLine(d.values)),
+        (update) => update.transition(t).attr("d", (d) => newCaseLine(d.values)),
         (exit) => exit.transition(t).attr("opacity", 0).remove(),
       );
     covidLines
@@ -340,11 +318,8 @@ const GPUCovidLineChart: React.FC<GPUCovidLineChartProps> = ({
     const gpuValues = gpuWithMaxHistory.values;
     const closestDateIndex = bisect(gpuValues, xDate);
     const closestDate =
-      gpuValues[
-        closestDateIndex >= gpuValues.length
-          ? gpuValues.length - 1
-          : closestDateIndex
-      ].date;
+      gpuValues[closestDateIndex >= gpuValues.length ? gpuValues.length - 1 : closestDateIndex]
+        .date;
     const closestX = xScale(closestDate);
     setHoveredDate(closestDate);
 
@@ -384,15 +359,11 @@ const GPUCovidLineChart: React.FC<GPUCovidLineChartProps> = ({
   if (loading) {
     return (
       <div
-        ref={parentRef}
+        ref={setParentElement}
         className="w-full flex justify-center items-center bg-gray-200 dark:bg-gray-700"
         style={{ height }}
       >
-        <div>
-          {failed
-            ? "Couldn't load the data. Reload the page to try again."
-            : "Loading..."}
-        </div>
+        <div>{failed ? "Couldn't load the data. Reload the page to try again." : "Loading..."}</div>
       </div>
     );
   }
@@ -402,11 +373,7 @@ const GPUCovidLineChart: React.FC<GPUCovidLineChartProps> = ({
       <div className="w-full pointer-events-auto flex justify-between items-start mb-2 space-x-4">
         <div className="w-3/5 flex flex-col space-y-2">
           {showCustomizedControls && (
-            <DropdownSearch
-              data={gpus}
-              placeholder="Search GPUs to add..."
-              onAdd={handleAddGpu}
-            />
+            <DropdownSearch data={gpus} placeholder="Search GPUs to add..." onAdd={handleAddGpu} />
           )}
           <div className="flex flex-wrap text-base">
             {selectedGpus.length
@@ -415,11 +382,7 @@ const GPUCovidLineChart: React.FC<GPUCovidLineChartProps> = ({
                     className="my-0.5 mx-0.5"
                     key={gpu}
                     label={getGPUName(gpu)}
-                    onDelete={
-                      showCustomizedControls
-                        ? () => handleRemoveGpu(gpu)
-                        : undefined
-                    }
+                    onDelete={showCustomizedControls ? () => handleRemoveGpu(gpu) : undefined}
                   />
                 ))
               : "No GPU selected"}
@@ -444,12 +407,9 @@ const GPUCovidLineChart: React.FC<GPUCovidLineChartProps> = ({
           )}
         </div>
       </div>
-      <div ref={parentRef} className="w-full relative" style={{ height }}>
+      <div ref={setParentElement} className="w-full relative" style={{ height }}>
         <svg width="100%" height={height}>
-          <g
-            ref={xAxisRef}
-            transform={`translate(0, ${height - Margins.bottom})`}
-          >
+          <g ref={xAxisRef} transform={`translate(0, ${height - Margins.bottom})`}>
             <text
               textAnchor="middle"
               fill="currentColor"
@@ -471,10 +431,7 @@ const GPUCovidLineChart: React.FC<GPUCovidLineChartProps> = ({
               Hardware Share (%)
             </text>
           </g>
-          <g
-            ref={covidAxisRef}
-            transform={`translate(${width - Margins.right}, 0)`}
-          >
+          <g ref={covidAxisRef} transform={`translate(${width - Margins.right}, 0)`}>
             <text
               textAnchor="end"
               fill="currentColor"
@@ -496,25 +453,22 @@ const GPUCovidLineChart: React.FC<GPUCovidLineChartProps> = ({
           />
         </svg>
         <div className="w-full text-center text-xs italic text-gray-700 dark:text-gray-200 mt-4">
-          Hover over the chart to see the full GPU name and its share at the
-          time
+          Hover over the chart to see the full GPU name and its share at the time
         </div>
         <div
           className="absolute inset-0 pointer-events-auto"
           onMouseMove={handleMouseMove}
-          onMouseOver={handleMouseMove}
-          onMouseOut={handleMouseOut}
+          onMouseEnter={handleMouseMove}
+          onMouseLeave={handleMouseOut}
         />
         <div
-          ref={popperRef}
+          ref={setPopperElement}
           style={{ ...popperStyles.popper, pointerEvents: "none" }}
           {...popperAttributes.popper}
         >
           {hoveredDate && (
             <div className="bg-white dark:bg-black rounded-sm shadow-lg dark:shadow-none dark:border-gray-600 dark:border p-3 space-y-2">
-              <div className="text-sm font-semibold">
-                {dayjs(hoveredDate).format("MMM YYYY")}
-              </div>
+              <div className="text-sm font-semibold">{dayjs(hoveredDate).format("MMM YYYY")}</div>
               {hoveredGpuData.map((gpuData) => (
                 <div key={gpuData.name}>
                   <div className="flex items-center">

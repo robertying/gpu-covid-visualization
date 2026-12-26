@@ -18,11 +18,9 @@ const dataWithManufacturer = dataGPUOnly.map((row) => ({
   name: row.name,
   percentage: parseFloat(row.percentage),
   manufacturer:
-    row.name.toLowerCase().includes("nvidia") ||
-    row.name.toLowerCase().includes("geforce")
+    row.name.toLowerCase().includes("nvidia") || row.name.toLowerCase().includes("geforce")
       ? "NVIDIA"
-      : row.name.toLowerCase().includes("amd") ||
-          row.name.toLowerCase().includes("ati")
+      : row.name.toLowerCase().includes("amd") || row.name.toLowerCase().includes("ati")
         ? "AMD"
         : row.name.toLowerCase().includes("intel")
           ? "Intel"
