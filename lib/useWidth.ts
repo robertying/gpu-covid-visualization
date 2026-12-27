@@ -9,7 +9,8 @@ const useWidth = (element: HTMLElement | null) => {
     }
 
     const resizeObserver = new ResizeObserver(() => {
-      setWidth(element.clientWidth);
+      // Chrome leaves an input's padding out of its clientWidth.
+      setWidth(element.offsetWidth);
     });
 
     resizeObserver.observe(element);
