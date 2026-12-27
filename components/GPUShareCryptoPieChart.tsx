@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as d3 from "d3";
 import { useTransition, animated } from "@react-spring/web";
-import { usePopper } from "react-popper";
 import dayjs from "dayjs";
 import Colors from "lib/colors";
+import useTooltip from "lib/useTooltip";
 import useWidth from "lib/useWidth";
 import { ethData, getGpuSharesByDateData, GPUShareDatum } from "data";
 
@@ -20,17 +20,9 @@ interface GPUShareCryptoPieChartProps {
 const GPUShareCryptoPieChart: React.FC<GPUShareCryptoPieChartProps> = ({ height, progress }) => {
   const [parentElement, setParentElement] = useState<HTMLDivElement | null>(null);
   const chartRef = useRef<SVGGElement>(null);
-  const [popperElement, setPopperElement] = useState<HTMLDivElement | null>(null);
 
-  const [popperReferenceElement, setPopperReferenceElement] = useState<Element | null>(null);
-  const { styles: popperStyles, attributes: popperAttributes } = usePopper(
-    popperReferenceElement,
-    popperElement,
-    {
-      placement: "auto",
-      modifiers: [{ name: "offset", options: { offset: [0, 8] } }],
-    },
-  );
+  const [hoveredElement, setHoveredElement] = useState<Element | null>(null);
+  const { setTooltipElement, tooltipStyles } = useTooltip(hoveredElement, 8);
 
   const width = useWidth(parentElement);
 
@@ -150,11 +142,11 @@ const GPUShareCryptoPieChart: React.FC<GPUShareCryptoPieChartProps> = ({ height,
             .style("pointer-events", "auto")
             .on("mouseover", function () {
               d3.select(this).attr("opacity", 1);
-              setPopperReferenceElement(this);
+              setHoveredElement(this);
             })
             .on("mouseout", function () {
               d3.select(this).attr("opacity", 0.8);
-              setPopperReferenceElement(null);
+              setHoveredElement(null);
             }),
         (update) =>
           update
@@ -291,18 +283,14 @@ const GPUShareCryptoPieChart: React.FC<GPUShareCryptoPieChartProps> = ({ height,
           ))}
         </div>
       </div>
-      <div
-        ref={setPopperElement}
-        style={{ ...popperStyles.popper, pointerEvents: "none" }}
-        {...popperAttributes.popper}
-      >
-        {popperReferenceElement && (
+      <div ref={setTooltipElement} style={tooltipStyles}>
+        {hoveredElement && (
           <div className="bg-white dark:bg-black rounded-sm shadow-lg dark:shadow-none dark:border-gray-600 dark:border p-2">
             <div className="text-sm font-semibold">
-              {(popperReferenceElement as any).__data__.data.name}
+              {(hoveredElement as any).__data__.data.name}
             </div>
             <div className="text-sm">
-              {((popperReferenceElement as any).__data__.data.percentage * 100).toFixed(2)}%
+              {((hoveredElement as any).__data__.data.percentage * 100).toFixed(2)}%
             </div>
           </div>
         )}

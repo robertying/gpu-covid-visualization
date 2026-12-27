@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { VirtualElement } from "@floating-ui/react-dom";
 import * as d3 from "d3";
 import { maxBy } from "lodash-es";
-import { usePopper } from "react-popper";
 import dayjs from "dayjs";
+import useTooltip from "lib/useTooltip";
 import useWidth from "lib/useWidth";
 import {
   GPUShareDatum,
@@ -54,17 +55,9 @@ const GPUCovidLineChart: React.FC<GPUCovidLineChartProps> = ({
   const gpuAxisRef = useRef<SVGGElement>(null);
   const covidAxisRef = useRef<SVGGElement>(null);
   const tooltipLineRef = useRef<SVGLineElement>(null);
-  const [popperElement, setPopperElement] = useState<HTMLDivElement | null>(null);
 
-  const [popperReferenceElement, setPopperReferenceElement] = useState<Element | null>(null);
-  const { styles: popperStyles, attributes: popperAttributes } = usePopper(
-    popperReferenceElement,
-    popperElement,
-    {
-      placement: "auto",
-      modifiers: [{ name: "offset", options: { offset: [0, 100] } }],
-    },
-  );
+  const [tooltipAnchor, setTooltipAnchor] = useState<VirtualElement | null>(null);
+  const { setTooltipElement, tooltipStyles } = useTooltip(tooltipAnchor, 100);
 
   const width = useWidth(parentElement);
 
@@ -294,7 +287,7 @@ const GPUCovidLineChart: React.FC<GPUCovidLineChartProps> = ({
 
   const handleMouseOut = () => {
     setHoveredDate(null);
-    setPopperReferenceElement(null);
+    setTooltipAnchor(null);
     d3.select(tooltipLineRef.current).attr("x1", -1).attr("x2", -1);
   };
 
@@ -323,14 +316,8 @@ const GPUCovidLineChart: React.FC<GPUCovidLineChartProps> = ({
     const closestX = xScale(closestDate);
     setHoveredDate(closestDate);
 
-    setPopperReferenceElement({
-      getBoundingClientRect: () => ({
-        width: 0,
-        height: 0,
-        top: y + rect.top,
-        left: closestX + rect.left,
-      }),
-    } as Element);
+    const anchorRect = new DOMRect(rect.left + closestX, e.clientY, 0, 0);
+    setTooltipAnchor({ getBoundingClientRect: () => anchorRect });
 
     if (tooltipLineRef.current) {
       d3.select(tooltipLineRef.current)
@@ -461,11 +448,7 @@ const GPUCovidLineChart: React.FC<GPUCovidLineChartProps> = ({
           onMouseEnter={handleMouseMove}
           onMouseLeave={handleMouseOut}
         />
-        <div
-          ref={setPopperElement}
-          style={{ ...popperStyles.popper, pointerEvents: "none" }}
-          {...popperAttributes.popper}
-        >
+        <div ref={setTooltipElement} style={tooltipStyles}>
           {hoveredDate && (
             <div className="bg-white dark:bg-black rounded-sm shadow-lg dark:shadow-none dark:border-gray-600 dark:border p-3 space-y-2">
               <div className="text-sm font-semibold">{dayjs(hoveredDate).format("MMM YYYY")}</div>
