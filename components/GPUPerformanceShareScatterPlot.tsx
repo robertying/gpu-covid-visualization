@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as d3 from "d3";
 import { useTransition, animated } from "@react-spring/web";
-import { usePopper } from "react-popper";
 import dayjs from "dayjs";
 import Colors from "lib/colors";
+import useTooltip from "lib/useTooltip";
 import useWidth from "lib/useWidth";
 import { getGpuSharesByDateData, gpuBenchmarkData, GPUShareDatum } from "data";
 
@@ -26,17 +26,9 @@ const GPUPerformanceShareScatterPlot: React.FC<GPUPerformanceShareScatterPlotPro
   const chartRef = useRef<SVGGElement>(null);
   const xAxisRef = useRef<SVGGElement>(null);
   const yAxisRef = useRef<SVGGElement>(null);
-  const [popperElement, setPopperElement] = useState<HTMLDivElement | null>(null);
 
-  const [popperReferenceElement, setPopperReferenceElement] = useState<Element | null>(null);
-  const { styles: popperStyles, attributes: popperAttributes } = usePopper(
-    popperReferenceElement,
-    popperElement,
-    {
-      placement: "auto",
-      modifiers: [{ name: "offset", options: { offset: [0, 8] } }],
-    },
-  );
+  const [hoveredElement, setHoveredElement] = useState<Element | null>(null);
+  const { setTooltipElement, tooltipStyles } = useTooltip(hoveredElement, 8);
 
   const width = useWidth(parentElement);
 
@@ -115,15 +107,15 @@ const GPUPerformanceShareScatterPlot: React.FC<GPUPerformanceShareScatterPlotPro
             .style("pointer-events", "auto")
             .on("mouseover", function () {
               d3.select(this).attr("opacity", 1).attr("r", 8);
-              setPopperReferenceElement(this);
+              setHoveredElement(this);
             })
             .on("mouseout", function () {
               d3.select(this).attr("opacity", 0.75).attr("r", 5);
-              setPopperReferenceElement(null);
+              setHoveredElement(null);
             })
             .on("click", function () {
               d3.select(this).attr("opacity", 1).attr("r", 8);
-              setPopperReferenceElement(this);
+              setHoveredElement(this);
             }),
         (update) =>
           update
@@ -286,21 +278,15 @@ const GPUPerformanceShareScatterPlot: React.FC<GPUPerformanceShareScatterPlotPro
           Pause and hover over a dot to see the full GPU name, its benchmark and share
         </div>
       </div>
-      <div
-        ref={setPopperElement}
-        style={{ ...popperStyles.popper, pointerEvents: "none" }}
-        {...popperAttributes.popper}
-      >
-        {popperReferenceElement && (
+      <div ref={setTooltipElement} style={tooltipStyles}>
+        {hoveredElement && (
           <div className="bg-white dark:bg-black rounded-sm shadow-lg dark:shadow-none dark:border-gray-600 dark:border p-2">
-            <div className="text-sm font-semibold">
-              {(popperReferenceElement as any).__data__.name}
+            <div className="text-sm font-semibold">{(hoveredElement as any).__data__.name}</div>
+            <div className="text-sm">
+              Benchmark: {gpuBenchmarkData[(hoveredElement as any).__data__.name]}
             </div>
             <div className="text-sm">
-              Benchmark: {gpuBenchmarkData[(popperReferenceElement as any).__data__.name]}
-            </div>
-            <div className="text-sm">
-              Share: {((popperReferenceElement as any).__data__.percentage * 100).toFixed(2)}%
+              Share: {((hoveredElement as any).__data__.percentage * 100).toFixed(2)}%
             </div>
           </div>
         )}

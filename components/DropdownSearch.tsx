@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { usePopper } from "react-popper";
+import { autoUpdate, flip, limitShift, offset, shift, useFloating } from "@floating-ui/react-dom";
 import Fuse from "fuse.js";
 import useWidth from "lib/useWidth";
 
@@ -10,19 +10,16 @@ export interface DropdownSearchProps {
 }
 
 const DropdownSearch: React.FC<DropdownSearchProps> = ({ data, placeholder, onAdd }) => {
-  const [popperElement, setPopperElement] = useState<HTMLDivElement | null>(null);
   const [inputElement, setInputElement] = useState<HTMLInputElement | null>(null);
 
   const width = useWidth(inputElement);
 
-  const { styles: popperStyles, attributes: popperAttributes } = usePopper(
-    inputElement,
-    popperElement,
-    {
-      placement: "bottom-start",
-      modifiers: [{ name: "offset", options: { offset: [0, 4] } }],
-    },
-  );
+  const { refs, floatingStyles } = useFloating({
+    placement: "bottom-start",
+    elements: { reference: inputElement },
+    middleware: [offset(4), flip(), shift({ limiter: limitShift() })],
+    whileElementsMounted: autoUpdate,
+  });
 
   const [searchQuery, setSearchQuery] = useState<string>("");
 
@@ -68,11 +65,7 @@ const DropdownSearch: React.FC<DropdownSearchProps> = ({ data, placeholder, onAd
           </svg>
         </button>
       )}
-      <div
-        ref={setPopperElement}
-        style={{ ...popperStyles.popper, zIndex: 50 }}
-        {...popperAttributes.popper}
-      >
+      <div ref={refs.setFloating} style={{ ...floatingStyles, zIndex: 50 }}>
         <div
           className={
             "bg-white dark:bg-black shadow-lg dark:shadow-none dark:border-gray-600 dark:border rounded-sm text-sm " +
